@@ -1,0 +1,154 @@
+{
+    "type": "DZds",
+    "display": "DayZ",
+    "data": {
+        "experimental": {
+            "type": "boolean",
+            "value": false,
+            "display": "Experimental",
+            "desc": "Choose between Stable and Experimental",
+            "required": true,
+            "userEdit": true
+        },
+        "loginID": {
+            "type": "integer",
+            "value": 0,
+            "display": "LoginID",
+            "desc": "Nessesary only if you install multiple instances with the same steam account.",
+            "required": false,
+            "userEdit": true
+        },
+        "map": {
+            "type": "options",
+            "value": "dayzOffline.chernarusplus",
+            "display": "Map",
+            "required": true,
+            "userEdit": true,
+            "options": [
+                {
+                    "value": "dayzOffline.chernarusplus",
+                    "display": "Chernarus"
+                },
+                {
+                    "value": "dayzOffline.enoch",
+                    "display": "Livonia"
+                },
+                {
+                    "value": "dayzOffline.sakhal",
+                    "display": "sakhal"
+                }
+            ]
+        },
+        "maxPlayerCount": {
+            "type": "integer",
+            "value": 60,
+            "display": "Maximum number of player",
+            "required": true,
+            "userEdit": true
+        },
+        "port": {
+            "type": "integer",
+            "value": 2302,
+            "display": "Game Port",
+            "desc": "The DayZ server port",
+            "required": true,
+            "userEdit": true
+        },
+        "serverName": {
+            "type": "string",
+            "value": "EXAMPLE_NAME",
+            "display": "Server Name",
+            "required": true,
+            "userEdit": true
+        },
+        "serverPassword": {
+            "type": "string",
+            "value": "",
+            "display": "Password",
+            "desc": "The server password",
+            "required": false,
+            "userEdit": true
+        },
+        "steam_userID": {
+            "type": "string",
+            "value": "",
+            "display": "Steam User ID",
+            "desc": "The game owner Steam userID",
+            "required": true,
+            "userEdit": true
+        }
+    },
+    "install": [
+        {
+            "if": " experimental == false",
+            "type": "command",
+            "commands": [
+                "echo \"Downloading Stable\"",
+                "/var/lib/pufferpanel/binaries/depotdownloader/DepotDownloader  -app 223350  -username ${steam_userID}  -remember-password  -dir .manifest  -loginid ${loginID}  -use-lancache"
+            ]
+        },
+        {
+            "if": "experimental == true",
+            "type": "command",
+            "commands": [
+                "echo \"Downloading Experimental\"",
+                "/var/lib/pufferpanel/binaries/depotdownloader/DepotDownloader  -app 1042420  -username ${steam_userID}  -remember-password  -dir .manifest  -loginid ${loginID}  -use-lancache"
+            ]
+        },
+        {
+            "type": "command",
+            "commands": [
+                "chmod +x ./.manifest/DayZServer",
+                "cp ./.manifest/serverDZ.cfg ./.manifest/serverDZOld.cfg"
+            ]
+        }
+    ],
+    "uninstall": null,
+    "run": {
+        "command": [
+            {
+                "command": "./DayZServer -config=serverDZ.cfg -port=${port} -BEpath=battleye -profiles=profiles -dologs -adminlog -netlog -freezecheck",
+                "if": ""
+            }
+        ],
+        "stopCode": 9,
+        "pre": [
+            {
+                "type": "command",
+                "commands": [
+                    "sed -i s|^hostname.*|hostname=\"${serverName}\";| ./.manifest/serverDZ.cfg",
+                    "sed -i s|^password.*|password=\"${serverPassword}\";| ./.manifest/serverDZ.cfg",
+                    "sed -i s|^maxPlayers.*|maxPlayers=${maxPlayerCount};| ./.manifest/serverDZ.cfg",
+                    "sed -i s|template=\"[^\"]*\"|template=\"${map}\"| ./.manifest/serverDZ.cfg"
+                ]
+            }
+        ],
+        "workingDirectory": "./.manifest/",
+        "stdin": {
+            "type": "stdin"
+        },
+        "autostart": false,
+        "autorecover": false,
+        "autorestart": false
+    },
+    "environment": {
+        "type": "host"
+    },
+    "supportedEnvironments": [
+        {
+            "type": "host"
+        }
+    ],
+    "requirements": {},
+    "stats": {
+        "type": ""
+    },
+    "query": {
+        "type": ""
+    },
+    "keepAlive": {
+        "frequency": "",
+        "command": ""
+    },
+    "name": "DayZ"
+}
